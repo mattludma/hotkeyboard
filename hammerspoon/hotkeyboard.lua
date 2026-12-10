@@ -23,7 +23,11 @@ local snapKeys = {
     ["m"] = snapFull,
     ["."] = snapRight
 }
-local previousFrames = {}
+local lastSnaps = {}
+
+local function sameFrame(a, b)
+    return a.x == b.x and a.y == b.y and a.w == b.w and a.h == b.h
+end
 
 local dateFormats = {
     ["r"] = "%Y-%m-%d",
@@ -55,13 +59,48 @@ _G.fnNavHandler = hs.eventtap.new({ hs.eventtap.event.types.keyDown, hs.eventtap
                         if not windowId then
                             hs.alert.show("No focused window to resize")
                         elseif snapKeys[keyString] then
-                            previousFrames[windowId] = window:frame()
-                            window:moveToUnit(snapKeys[keyString], 0)
-                        elseif previousFrames[windowId] then
-                            window:setFrame(previousFrames[windowId], 0)
-                            previousFrames[windowId] = nil
+                            local frame = window:frame()
+                            local screen = window:screen()
+                            local lastSnap = lastSnaps[windowId]
+                            local targetSnap = snapKeys[keyString]
+                            if not screen then
+                                hs.alert.show("No screen found for focused window")
+                            else
+                                if keyString ~= "m" and lastSnap and lastSnap.side == targetSnap
+                                    and sameFrame(frame, lastSnap.frame) then
+                                    if keyString == "," then
+                                        screen = screen:toWest()
+                                        targetSnap = snapRight
+                                    else
+                                        screen = screen:toEast()
+                                        targetSnap = snapLeft
+                                    end
+                                end
+
+                                if screen then
+                                    window:setFrame(screen:fromUnitRect(targetSnap), 0)
+                                    lastSnaps[windowId] = { side = targetSnap, frame = window:frame() }
+                                else
+                                    hs.alert.show("No screen in that direction")
+                                end
+                            end
                         else
-                            hs.alert.show("No previous window size to restore")
+                            local screen = window:screen()
+                            if screen then
+                                local frame = window:frame()
+                                local screenFrame = screen:frame()
+                                local width = frame.w * 0.75
+                                local height = frame.h * 0.75
+                                window:setFrame({
+                                    x = screenFrame.x + (screenFrame.w - width) / 2,
+                                    y = screenFrame.y + (screenFrame.h - height) / 2,
+                                    w = width,
+                                    h = height
+                                }, 0)
+                                lastSnaps[windowId] = nil
+                            else
+                                hs.alert.show("No screen found for focused window")
+                            end
                         end
                     end
                 else
