@@ -19,10 +19,11 @@ local snapLeft = { x = 0, y = 0, w = 0.5, h = 1 }
 local snapFull = { x = 0, y = 0, w = 1, h = 1 }
 local snapRight = { x = 0.5, y = 0, w = 0.5, h = 1 }
 local snapKeys = {
-    ["n"] = snapLeft, ["left"] = snapLeft, ["home"] = snapLeft,
-    ["m"] = snapFull, ["up"] = snapFull, ["pageup"] = snapFull,
-    [","] = snapRight, ["right"] = snapRight, ["end"] = snapRight
+    [","] = snapLeft,
+    ["m"] = snapFull,
+    ["."] = snapRight
 }
+local previousFrames = {}
 
 local dateFormats = {
     ["r"] = "%Y-%m-%d",
@@ -42,17 +43,26 @@ _G.fnNavHandler = hs.eventtap.new({ hs.eventtap.event.types.keyDown, hs.eventtap
         local keyCode = event:getKeyCode()
         local keyString = hs.keycodes.map[keyCode]
 
-        if keyString and (navKeys[keyString] or dateFormats[keyString] or cmdKeys[keyString] or snapKeys[keyString]) then
+        if keyString and (navKeys[keyString] or dateFormats[keyString] or cmdKeys[keyString] or snapKeys[keyString] or keyString == "n") then
             if event:getType() == hs.eventtap.event.types.keyDown then
                 _G.fnNavHandler:stop()
                 if dateFormats[keyString] then
                     hs.eventtap.keyStrokes(os.date(dateFormats[keyString]))
-                elseif snapKeys[keyString] then
-                    local window = hs.window.focusedWindow()
-                    if window then
-                        window:moveToUnit(snapKeys[keyString])
-                    else
-                        hs.alert.show("No focused window to snap")
+                elseif snapKeys[keyString] or keyString == "n" then
+                    if event:getProperty(hs.eventtap.event.properties.keyboardEventAutorepeat) == 0 then
+                        local window = hs.window.focusedWindow()
+                        local windowId = window and window:id()
+                        if not windowId then
+                            hs.alert.show("No focused window to resize")
+                        elseif snapKeys[keyString] then
+                            previousFrames[windowId] = window:frame()
+                            window:moveToUnit(snapKeys[keyString], 0)
+                        elseif previousFrames[windowId] then
+                            window:setFrame(previousFrames[windowId], 0)
+                            previousFrames[windowId] = nil
+                        else
+                            hs.alert.show("No previous window size to restore")
+                        end
                     end
                 else
                     local cleanFlags = {}
