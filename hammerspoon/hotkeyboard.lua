@@ -11,6 +11,7 @@ local navKeys = {
     ["p"] = "end",
     ["g"] = "return",
     ["h"] = "escape",
+    ["3"] = "forwarddelete",
     ["delete"] = "forwarddelete",
     ["forwarddelete"] = "forwarddelete"
 }
@@ -39,6 +40,8 @@ local cmdKeys = {
     ["c"] = true, ["v"] = true, ["b"] = true, ["y"] = true
 }
 
+local restartPromptOpen = false
+
 _G.fnNavHandler = hs.eventtap.new({ hs.eventtap.event.types.keyDown, hs.eventtap.event.types.keyUp }, function(event)
     local flags = event:getFlags()
 
@@ -47,10 +50,38 @@ _G.fnNavHandler = hs.eventtap.new({ hs.eventtap.event.types.keyDown, hs.eventtap
         local keyCode = event:getKeyCode()
         local keyString = hs.keycodes.map[keyCode]
 
-        if keyString and (navKeys[keyString] or dateFormats[keyString] or cmdKeys[keyString] or snapKeys[keyString] or keyString == "n" or keyString == "q" or keyString == "w" or keyString == "f" or keyString == "d") then
+        if keyString == "`" then
+            return true
+        end
+
+        if keyString == "1" or keyString == "2" then
             if event:getType() == hs.eventtap.event.types.keyDown then
                 _G.fnNavHandler:stop()
-                if keyString == "q" then
+                if keyString == "1" then
+                    hs.eventtap.keyStroke({}, "delete", 0)
+                else
+                    hs.eventtap.keyStroke({ "cmd" }, "delete", 0)
+                end
+                _G.fnNavHandler:start()
+            end
+
+            return true
+        end
+
+        if keyString and (navKeys[keyString] or dateFormats[keyString] or cmdKeys[keyString] or snapKeys[keyString] or keyString == "n" or keyString == "q" or keyString == "w" or keyString == "f" or keyString == "d" or keyString == "escape") then
+            if event:getType() == hs.eventtap.event.types.keyDown then
+                _G.fnNavHandler:stop()
+                if keyString == "escape" then
+                    if not restartPromptOpen and event:getProperty(hs.eventtap.event.properties.keyboardEventAutorepeat) == 0 then
+                        restartPromptOpen = true
+                        hs.dialog.alert(100, 100, function(button)
+                            restartPromptOpen = false
+                            if button == "Restart" then
+                                hs.caffeinate.restartSystem()
+                            end
+                        end, "Restart your computer?", "Save your work before restarting.", "Cancel", "Restart", "warning")
+                    end
+                elseif keyString == "q" then
                     hs.eventtap.keyStroke({ "cmd" }, "q", 0)
                 elseif keyString == "w" then
                     hs.caffeinate.lockScreen()
