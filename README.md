@@ -96,6 +96,58 @@ As of now, there are 4 different HotKeyboards you can choose from:
 
 The `hotkeyboard.exe` file is a compiled equivalent of a `hotkeyboard_cz+eu.ahk` file.
 
+## Hammerspoon shortcuts (macOS)
+
+The `hammerspoon` folder contains the macOS configuration. With Fn held, these
+shortcuts are available:
+
+| Shortcut | Assignment |
+|----------|------------|
+| ``Fn + ` `` | Lock the screen |
+| `Fn + 1` / `Fn + 2` | Delete / Command + Delete |
+| `Fn + 3` | Forward Delete |
+| `Fn + Delete` / `Fn + Forward Delete` | Forward Delete |
+| `Fn + J` / `K` / `L` / `;` | Left / Up / Down / Right |
+| `Fn + U` / `I` / `O` / `P` | Home / Delete / Forward Delete / End |
+| `Fn + G` / `H` | Return / Escape |
+| `Fn + R` / `T` / `W` | Command + R / Command + T / Command + W |
+| `Fn + A` / `S` / `Z` / `X` / `C` / `V` / `B` / `Y` | Command + the same key |
+| `Fn + Q` | Command + Q |
+| `Fn + F` / `D` | Switch to next / previous app |
+| `Fn + 4` / `5` | Insert short date (`YYYY-MM-DD`) / long date (`(YYYY-MM-DD, Ddd)`) |
+| `Fn + ,` / `.` | Snap window to left / right half; repeat to move it to the adjacent display |
+| `Fn + M` | Snap window to full display |
+| `Fn + N` | Resize window to 75% of its current width and height, centered |
+| `Fn + Esc` | Open the restart confirmation dialog |
+
+The same configuration also provides cycling character input with Option
+(Alt). Hold Option and press a key; press that same key again to cycle through
+its characters. Hold Shift as well for uppercase characters.
+
+| Option + key | Characters (in cycling order) |
+|--------------|-------------------------------|
+| `` ` `` | `~` |
+| `Tab` | Tab |
+| `E` | é, ě, ę, è, ê, ë |
+| `R` | ř, ŕ |
+| `T` | ť, þ |
+| `Y` | ý |
+| `U` | ú, ů, ù, û, ü, ű |
+| `I` | í, ì, î, ï |
+| `O` | ó, ô, ò, ö, ő, õ, ø, œ |
+| `[` / `]` | « / » |
+| `A` | á, ä, ą, à, â, ã, å, æ |
+| `S` | š, ś, ß |
+| `D` | ď, đ, ð |
+| `L` | ľ, ĺ, ł |
+| `;` | „ |
+| `'` / `\` | “ / ” |
+| `Z` | ž, ż, ź |
+| `C` | č, ć, ç |
+| `N` | ň, ń, ñ |
+| `.` | … |
+| `Space` | Non-breaking space |
+
 ## License
 
 **Feel free to create new versions** optimised for different language combinations!

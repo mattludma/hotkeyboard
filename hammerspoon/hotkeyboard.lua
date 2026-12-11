@@ -31,13 +31,14 @@ local function sameFrame(a, b)
 end
 
 local dateFormats = {
-    ["r"] = "%Y-%m-%d",
-    ["t"] = "(%Y-%m-%d, %a)"
+    ["4"] = "%Y-%m-%d",
+    ["5"] = "(%Y-%m-%d, %a)"
 }
 
 local cmdKeys = {
     ["a"] = true, ["s"] = true, ["z"] = true, ["x"] = true,
-    ["c"] = true, ["v"] = true, ["b"] = true, ["y"] = true
+    ["c"] = true, ["v"] = true, ["b"] = true, ["y"] = true,
+    ["r"] = true, ["t"] = true, ["w"] = true
 }
 
 local restartPromptOpen = false
@@ -49,10 +50,6 @@ _G.fnNavHandler = hs.eventtap.new({ hs.eventtap.event.types.keyDown, hs.eventtap
     if flags.fn then
         local keyCode = event:getKeyCode()
         local keyString = hs.keycodes.map[keyCode]
-
-        if keyString == "`" then
-            return true
-        end
 
         if keyString == "1" or keyString == "2" then
             if event:getType() == hs.eventtap.event.types.keyDown then
@@ -68,7 +65,7 @@ _G.fnNavHandler = hs.eventtap.new({ hs.eventtap.event.types.keyDown, hs.eventtap
             return true
         end
 
-        if keyString and (navKeys[keyString] or dateFormats[keyString] or cmdKeys[keyString] or snapKeys[keyString] or keyString == "n" or keyString == "q" or keyString == "w" or keyString == "f" or keyString == "d" or keyString == "escape") then
+        if keyString and (keyString == "`" or navKeys[keyString] or dateFormats[keyString] or cmdKeys[keyString] or snapKeys[keyString] or keyString == "n" or keyString == "q" or keyString == "f" or keyString == "d" or keyString == "escape") then
             if event:getType() == hs.eventtap.event.types.keyDown then
                 _G.fnNavHandler:stop()
                 if keyString == "escape" then
@@ -83,7 +80,7 @@ _G.fnNavHandler = hs.eventtap.new({ hs.eventtap.event.types.keyDown, hs.eventtap
                     end
                 elseif keyString == "q" then
                     hs.eventtap.keyStroke({ "cmd" }, "q", 0)
-                elseif keyString == "w" then
+                elseif keyString == "`" then
                     hs.caffeinate.lockScreen()
                 elseif keyString == "f" then
                     hs.eventtap.keyStroke({ "cmd" }, "tab", 0)
