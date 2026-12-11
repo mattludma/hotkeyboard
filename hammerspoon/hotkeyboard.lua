@@ -47,10 +47,18 @@ _G.fnNavHandler = hs.eventtap.new({ hs.eventtap.event.types.keyDown, hs.eventtap
         local keyCode = event:getKeyCode()
         local keyString = hs.keycodes.map[keyCode]
 
-        if keyString and (navKeys[keyString] or dateFormats[keyString] or cmdKeys[keyString] or snapKeys[keyString] or keyString == "n") then
+        if keyString and (navKeys[keyString] or dateFormats[keyString] or cmdKeys[keyString] or snapKeys[keyString] or keyString == "n" or keyString == "q" or keyString == "w" or keyString == "f" or keyString == "d") then
             if event:getType() == hs.eventtap.event.types.keyDown then
                 _G.fnNavHandler:stop()
-                if dateFormats[keyString] then
+                if keyString == "q" then
+                    hs.eventtap.keyStroke({ "cmd" }, "q", 0)
+                elseif keyString == "w" then
+                    hs.caffeinate.lockScreen()
+                elseif keyString == "f" then
+                    hs.eventtap.keyStroke({ "cmd" }, "tab", 0)
+                elseif keyString == "d" then
+                    hs.eventtap.keyStroke({ "cmd", "shift" }, "tab", 0)
+                elseif dateFormats[keyString] then
                     hs.eventtap.keyStrokes(os.date(dateFormats[keyString]))
                 elseif snapKeys[keyString] or keyString == "n" then
                     if event:getProperty(hs.eventtap.event.properties.keyboardEventAutorepeat) == 0 then
